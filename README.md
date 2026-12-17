@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Klientra
 
-## Getting Started
+PWA para llevar los pagos y abonos de clientes. Funciona sin conexión y guarda todo en el teléfono.
 
-First, run the development server:
+## Comandos
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm dev     # desarrollo (sin service worker)
+pnpm build   # genera el sitio estático en out/, con su sw.js
+pnpm test    # pruebas en Chrome; requiere pnpm build antes
+pnpm start   # sirve out/ para probar la versión final
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Publicar
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Sube la carpeta `out/` a cualquier hosting estático **con HTTPS** y sírvela en la raíz del dominio. Abre la dirección una vez con internet, instálala con "Agregar a pantalla de inicio" y desde entonces funciona sin red.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Flujo de ramas
 
-## Learn More
+Cada push a `testing` corre lint, build y pruebas. Si todo pasa, se abre un PR de `testing` a `main`; si ya hay uno abierto, se actualiza solo.
 
-To learn more about Next.js, take a look at the following resources:
+## Cómo funciona
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `lib/db.ts`: IndexedDB. Un registro por cliente, con sus abonos dentro.
+- `lib/money.ts`: montos en centavos enteros.
+- `scripts/build-sw.mjs`: crea el service worker con la lista de archivos del build.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Los datos existen solo en ese teléfono: no hay respaldo ni sincronización.
