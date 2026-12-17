@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { listClients, remainingOf, type Client } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
+import { ClientModal } from "./client-modal";
 import { NewClientModal } from "./new-client-modal";
-import { PaymentModal } from "./payment-modal";
 
 type Row = { client: Client; remaining: number };
 
@@ -24,7 +24,7 @@ export function App() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [paying, setPaying] = useState<Client | null>(null);
+  const [selected, setSelected] = useState<Client | null>(null);
 
   const refresh = useCallback(
     () =>
@@ -87,9 +87,8 @@ export function App() {
             >
               <button
                 type="button"
-                disabled={remaining === 0}
-                onClick={() => setPaying(client)}
-                className="flex min-h-16 w-full items-center justify-between gap-4 py-3 text-left text-lg enabled:active:bg-line"
+                onClick={() => setSelected(client)}
+                className="flex min-h-16 w-full items-center justify-between gap-4 py-3 text-left text-lg active:bg-line"
               >
                 <span className="min-w-0 break-words font-medium">
                   {client.name}
@@ -139,11 +138,11 @@ export function App() {
           onClose={() => setAdding(false)}
         />
       )}
-      {paying && (
-        <PaymentModal
-          client={paying}
+      {selected && (
+        <ClientModal
+          client={selected}
           onSaved={refresh}
-          onClose={() => setPaying(null)}
+          onClose={() => setSelected(null)}
         />
       )}
     </>

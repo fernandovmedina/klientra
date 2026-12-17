@@ -78,18 +78,36 @@ export function addClient(name: string, total: number, deposit: number) {
   return write((store) => store.add(client));
 }
 
-/** Lee y escribe en la misma transacción para no pisar otro abono ni dejar saldo negativo. */
-export function addPayment(id: number, amount: number) {
+/** Lee y escribe en la misma transacción para no pisar otro cambio; null cancela. */
+function updateClient(id: number, change: (client: Client) => Client | null) {
   return write((store) => {
     const request = store.get(id);
     request.onsuccess = () => {
       const client: Client | undefined = request.result;
-      if (!client || amount <= 0 || amount > remainingOf(client)) {
-        store.transaction.abort();
-        return;
-      }
-      client.payments.push({ amount, at: Date.now() });
-      store.put(client);
+      const updated = client ? change(client) : null;
+      if (updated) store.put(updated);
+      else store.transaction.abort();
     };
+  });
+}
+
+export function addPayment(id: number, amount: number) {
+  return updateClient(id, (client) =>
+    amount > 0 && amount <= remainingOf(client)
+      ? {
+          ...client,
+          payments: [...client.payments, { amount, at: Date.now() }],
+        }
+      : null,
+  );
+}
+
+/** Suma una venta nueva a lo que el cliente ya debía. */
+export function addDebt(id: number, amount: number) {
+  return updateClient(id, (client) => {
+    const total = client.total + amount;
+    return amount > 0 && Number.isSafeInteger(total)
+      ? { ...client, total }
+      : null;
   });
 }

@@ -26,7 +26,10 @@ export function Modal({
 
   useEffect(() => {
     const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    // Abre el teclado directo en el primer campo de texto.
+    dialog.querySelector<HTMLInputElement>("input:not([type=radio])")?.focus();
   }, []);
 
   async function submit() {
