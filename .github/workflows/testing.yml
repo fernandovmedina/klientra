@@ -4,7 +4,7 @@ on:
   push:
     branches: [testing]
 
-# Si llega otro push, solo importa el más reciente.
+# If another push arrives, only the latest one matters.
 concurrency:
   group: testing
   cancel-in-progress: true
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   test:
-    name: Lint, build y pruebas
+    name: Lint, build and test
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -28,10 +28,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      # El build también revisa los tipos de TypeScript.
+      # The build also checks TypeScript types.
       - run: pnpm build
       - run: pnpm test
-      - name: Guardar detalles de las pruebas fallidas
+      - name: Save failed test details
         if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -41,7 +41,7 @@ jobs:
           retention-days: 7
 
   pull-request:
-    name: Abrir PR a main
+    name: Open PR to main
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -52,22 +52,22 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      - name: Abrir el PR si hace falta
+      - name: Open the PR if needed
         run: |
           open=$(gh pr list --base main --head testing --state open --json url --jq '.[0].url // ""')
           if [ -n "$open" ]; then
-            echo "Ya hay un PR abierto y se actualiza solo: $open"
+            echo "A PR is already open and updates itself: $open"
             exit 0
           fi
 
           compare="repos/$GH_REPO/compare/main...testing"
           if [ "$(gh api "$compare" --jq .ahead_by)" -eq 0 ]; then
-            echo "testing no tiene commits nuevos respecto a main."
+            echo "testing has no new commits compared to main."
             exit 0
           fi
 
           {
-            echo "Lint, build y pruebas pasaron en \`testing\`."
+            echo "Lint, build and tests passed on \`testing\`."
             echo
             echo "## Commits"
             gh api "$compare" --jq '.commits[] | "- \(.sha[0:7]) \(.commit.message | split("\n")[0])"'
