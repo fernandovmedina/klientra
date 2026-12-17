@@ -7,12 +7,17 @@ PWA para llevar los pagos y abonos de clientes. Funciona sin conexión y guarda 
 ```bash
 pnpm dev     # desarrollo (sin service worker)
 pnpm build   # genera el sitio estático en out/, con su sw.js
+pnpm test    # pruebas en Chrome; requiere pnpm build antes
 pnpm start   # sirve out/ para probar la versión final
 ```
 
 ## Publicar
 
 Sube la carpeta `out/` a cualquier hosting estático **con HTTPS** y sírvela en la raíz del dominio. Abre la dirección una vez con internet, instálala con "Agregar a pantalla de inicio" y desde entonces funciona sin red.
+
+## Flujo de ramas
+
+Cada push a `testing` corre lint, build y pruebas. Si todo pasa, se abre un PR de `testing` a `main`; si ya hay uno abierto, se actualiza solo.
 
 ## Cómo funciona
 
