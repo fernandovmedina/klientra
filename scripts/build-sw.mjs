@@ -16,6 +16,9 @@ const legacy = new Set(
   ),
 );
 
+// El teléfono guarda su propia copia del icono al instalar la app.
+const isIcon = (file) => /(^|\/)(apple-)?icon[-.][^/]*png$/.test(file);
+
 const files = readdirSync(out, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
   .map((entry) =>
@@ -24,7 +27,9 @@ const files = readdirSync(out, { recursive: true, withFileTypes: true })
   .filter(
     (file) =>
       file === "index.html" ||
-      (!legacy.has(file) && !/(\.html|\.txt|\.map|^sw\.js)$/.test(file)),
+      (!legacy.has(file) &&
+        !isIcon(file) &&
+        !/(\.html|\.txt|\.map|^sw\.js)$/.test(file)),
   )
   .sort();
 
